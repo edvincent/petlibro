@@ -287,7 +287,9 @@ class GranarySmartFeeder(Device):  # Inherit directly from Device
                 "utc_time": datetime,
             }
         """
-        if self._cached_get_next_feed is not None:
+        # An empty dict is what the first device update produces, before the
+        # feeding plan has been fetched. Caching that hides the real plan.
+        if self._cached_get_next_feed:
             return self._cached_get_next_feed
         now_utc = dt_util.now(dt_util.UTC)
         next_feed = {}
@@ -327,7 +329,8 @@ class GranarySmartFeeder(Device):  # Inherit directly from Device
                         "id": feed["id"],
                         "utc_time": candidate_dt_utc,
                     }
-        self._cached_get_next_feed = next_feed
+        if next_feed:
+            self._cached_get_next_feed = next_feed
         return next_feed
 
     @property
